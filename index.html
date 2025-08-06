@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Sea Fishing Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #4682B4 50%, #191970 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,255,0.2); }
+            to { text-shadow: 2px 2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.4); }
+        }
+        
+        .weather-display {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: rgba(255,255,255,0.15);
+            padding: 12px 18px;
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            min-width: 90px;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+        
+        .stat:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat h3 {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+        
+        .stat .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .fishing-zone {
+            background: rgba(0,0,0,0.25);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .water-waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(45deg, rgba(0,150,255,0.3), rgba(0,200,255,0.2));
+            animation: waves 3s ease-in-out infinite;
+        }
+        
+        @keyframes waves {
+            0%, 100% { transform: translateX(-10px) scaleY(1); }
+            50% { transform: translateX(10px) scaleY(1.1); }
+        }
+        
+        .fishing-button {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            border: none;
+            padding: 20px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(255,107,107,0.3);
+            z-index: 10;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .fishing-button:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(255,107,107,0.4);
+            animation: none;
+        }
+        
+        .fishing-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            animation: none;
+        }
+        
+        .catch-display {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            min-height: 60px;
+            z-index: 10;
+            position: relative;
+            line-height: 1.4;
+        }
+        
+        .mini-game {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #FFD700;
+            z-index: 1000;
+            text-align: center;
+            display: none;
+        }
+        
+        .mini-game h3 {
+            color: #FFD700;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .timing-bar {
+            width: 300px;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timing-indicator {
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B6B, #FFD700);
+            border-radius: 10px;
+            position: absolute;
+            animation: slide 2s linear infinite;
+        }
+        
+        @keyframes slide {
+            0% { left: 0; }
+            100% { left: calc(100% - 20px); }
+        }
+        
+        .timing-target {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            background: rgba(0,255,0,0.5);
+            border-radius: 10px;
+        }
+        
+        .shop {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .shop h2 {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #FFD700;
+            font-size: 1.3rem;
+        }
+        
+        .upgrade-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.2s ease;
+        }
+        
+        .upgrade-item:hover {
+            transform: translateX(5px);
+            background: rgba(255,255,255,0.15);
+        }
+        
+        .upgrade-item h4 {
+            color: #FFD700;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+        
+        .upgrade-item p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .upgrade-button {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            font-size: 0.85rem;
+        }
+        
+        .upgrade-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(78,205,196,0.3);
+        }
+        
+        .upgrade-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .inventory {
+            background: rgba(0,0,0,0.25);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .inventory h2 {
+            text-align: center;
+            margin-bottom: 18px;
+            color: #FFD700;
+            font-size: 1.3rem;
+        }
+        
+        .fish-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+        }
+        
+        .fish-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .fish-item:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 8px 20px rgba(255,255,255,0.1);
+        }
+        
+        .fish-emoji {
+            font-size: 2rem;
+            margin-bottom: 6px;
+            animation: swim 3s ease-in-out infinite;
+        }
+        
+        @keyframes swim {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(3px) rotate(2deg); }
+            75% { transform: translateX(-3px) rotate(-2deg); }
+        }
+        
+        .fish-name {
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        
+        .fish-count {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        
+        .fish-value {
+            font-size: 0.7rem;
+            color: #FFD700;
+            margin-top: 2px;
+        }
+        
+        .achievement {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: bold;
+            transform: translateX(350px);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(255,215,0,0.4);
+            animation: achievementGlow 0.5s ease-in-out;
+        }
+        
+        @keyframes achievementGlow {
+            0% { box-shadow: 0 8px 25px rgba(255,215,0,0.4); }
+            50% { box-shadow: 0 8px 35px rgba(255,215,0,0.8); }
+            100% { box-shadow: 0 8px 25px rgba(255,215,0,0.4); }
+        }
+        
+        .achievement.show {
+            transform: translateX(0);
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #4ECDC4, #44A08D);
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .special-event {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: eventPulse 2s infinite;
+        }
+        
+        @keyframes eventPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(255,107,107,0.3); }
+            50% { transform: scale(1.02); box-shadow: 0 0 30px rgba(255,107,107,0.5); }
+        }
+        
+        .combo-display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,215,0,0.9);
+            color: #000;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: scale(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .combo-display.show {
+            transform: scale(1);
+            animation: comboShake 0.5s ease-in-out;
+        }
+        
+        @keyframes comboShake {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(2deg); }
+            75% { transform: scale(1.1) rotate(-2deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                gap: 8px;
+            }
+            
+            .stat {
+                padding: 8px 12px;
+                min-width: 70px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .fishing-zone {
+                min-height: 350px;
+                padding: 20px;
+            }
+            
+            .mini-game {
+                width: 90%;
+                padding: 20px;
+            }
+            
+            .timing-bar {
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🎣 Deep Sea Fishing Adventure</h1>
+        </div>
+        
+        <div class="weather-display" id="weatherDisplay">
+            🌤️ Perfect fishing weather! Catch rates increased!
+        </div>
+        
+        <div class="special-event" id="specialEvent" style="display: none;">
+            🌟 Special Event Active! 🌟
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <h3>💰 Coins</h3>
+                <div class="value" id="coins">100</div>
+            </div>
+            <div class="stat">
+                <h3>🎣 Rod</h3>
+                <div class="value" id="rodLevel">1</div>
+            </div>
+            <div class="stat">
+                <h3>🪝 Hook</h3>
+                <div class="value" id="hookLevel">1</div>
+            </div>
+            <div class="stat">
+                <h3>🧵 Line</h3>
+                <div class="value" id="lineLevel">1</div>
+            </div>
+            <div class="stat">
+                <h3>🐟 Fish</h3>
+                <div class="value" id="totalFish">0</div>
+            </div>
+            <div class="stat">
+                <h3>🔥 Streak</h3>
+                <div class="value" id="streak">0</div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="fishing-zone">
+                <div class="water-waves"></div>
+                <div class="combo-display" id="comboDisplay">COMBO x2!</div>
+                <button class="fishing-button" id="fishButton" onclick="castLine()">🎣 Cast Your Line!</button>
+                <div class="catch-display" id="catchDisplay">Ready to fish! Click the button above.</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="experienceBar" style="width: 0%"></div>
+                </div>
+                <div style="font-size: 0.9rem; opacity: 0.9; margin-top: 8px;">
+                    Level <span id="playerLevel">1</span> - Experience: <span id="experience">0</span>/100
+                </div>
+            </div>
+            
+            <div class="shop">
+                <h2>🏪 Upgrade Shop</h2>
+                
+                <div class="upgrade-item">
+                    <h4>🎣 Fishing Rod</h4>
+                    <p>Better catch rates and fish quality</p>
+                    <button class="upgrade-button" onclick="upgradeRod()">
+                        Upgrade - <span id="rodCost">200</span> coins
+                    </button>
+                </div>
+                
+                <div class="upgrade-item">
+                    <h4>🪝 Sharp Hook</h4>
+                    <p>Catch rarer fish more easily</p>
+                    <button class="upgrade-button" onclick="upgradeHook()">
+                        Upgrade - <span id="hookCost">150</span> coins
+                    </button>
+                </div>
+                
+                <div class="upgrade-item">
+                    <h4>🧵 Strong Line</h4>
+                    <p>Prevents big fish from escaping</p>
+                    <button class="upgrade-button" onclick="upgradeLine()">
+                        Upgrade - <span id="lineCost">100</span> coins
+                    </button>
+                </div>
+                
+                <div class="upgrade-item">
+                    <h4>🎯 Lucky Charm</h4>
+                    <p>Increases rare fish chances</p>
+                    <button class="upgrade-button" onclick="buyLuckyCharm()">
+                        Buy - <span id="charmCost">500</span> coins
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="inventory">
+            <h2>🐟 Your Fish Collection</h2>
+            <div class="fish-grid" id="fishGrid">
+                <!-- Fish inventory will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="achievement" id="achievement"></div>
+    
+    <div class="mini-game" id="miniGame">
+        <h3>🎯 Perfect Timing!</h3>
+        <p>Click when the indicator hits the green zone!</p>
+        <div class="timing-bar">
+            <div class="timing-indicator" id="timingIndicator"></div>
+            <div class="timing-target" id="timingTarget"></div>
+        </div>
+        <button onclick="checkTiming()" style="padding: 10px 20px; font-size: 1rem; background: #4ECDC4; border: none; border-radius: 10px; color: white; cursor: pointer; margin-top: 15px;">CLICK NOW!</button>
+        <button onclick="closeMiniGame()" style="padding: 8px 16px; font-size: 0.9rem; background: #666; border: none; border-radius: 8px; color: white; cursor: pointer; margin-left: 10px;">Skip</button>
+    </div>
+
+    <script>
+        // Enhanced game state
+        let gameState = {
+            coins: 100,
+            rodLevel: 1,
+            hookLevel: 1,
+            lineLevel: 1,
+            experience: 0,
+            playerLevel: 1,
+            totalFish: 0,
+            streak: 0,
+            inventory: {},
+            rodCost: 200,
+            hookCost: 150,
+            lineCost: 100,
+            charmCost: 500,
+            achievements: new Set(),
+            weather: 'sunny',
+            specialEvent: null,
+            luckyCharm: false,
+            lastCatchTime: 0,
+            comboMultiplier: 1
+        };
+
+        // Enhanced fish data with rarities and special fish
+        const fishTypes = [
+            { name: "Minnow", emoji: "🐟", rarity: 0.35, value: 5, minLevel: 1, exp: 3 },
+            { name: "Bass", emoji: "🐠", rarity: 0.25, value: 15, minLevel: 1, exp: 6 },
+            { name: "Salmon", emoji: "🍣", rarity: 0.15, value: 25, minLevel: 2, exp: 10 },
+            { name: "Tuna", emoji: "🐟", rarity: 0.1, value: 40, minLevel: 3, exp: 15 },
+            { name: "Swordfish", emoji: "🗡️", rarity: 0.08, value: 75, minLevel: 4, exp: 25 },
+            { name: "Shark", emoji: "🦈", rarity: 0.04, value: 150, minLevel: 5, exp: 40 },
+            { name: "Whale", emoji: "🐋", rarity: 0.02, value: 300, minLevel: 7, exp: 60 },
+            { name: "Golden Fish", emoji: "🐠", rarity: 0.005, value: 500, minLevel: 5, exp: 100, special: true },
+            { name: "Kraken", emoji: "🐙", rarity: 0.003, value: 1000, minLevel: 8, exp: 150, special: true },
+            { name: "Sea Dragon", emoji: "🐉", rarity: 0.001, value: 2000, minLevel: 10, exp: 200, special: true }
+        ];
+
+        const weatherTypes = [
+            { name: 'sunny', emoji: '🌤️', message: 'Perfect fishing weather! Catch rates increased!', bonus: 1.2 },
+            { name: 'rainy', emoji: '🌧️', message: 'Rainy day - fish are more active!', bonus: 1.5 },
+            { name: 'stormy', emoji: '⛈️', message: 'Stormy seas - rare fish appear!', bonus: 0.8, rareBonus: 2.0 },
+            { name: 'foggy', emoji: '🌫️', message: 'Mysterious fog - anything could happen!', bonus: 1.0, mysteryBonus: true }
+        ];
+
+        const specialEvents = [
+            { name: 'fishFrenzy', message: 'Fish Frenzy! Double catch rates for 30 seconds!', duration: 30000, bonus: 2.0 },
+            { name: 'goldenHour', message: 'Golden Hour! Rare fish are more common!', duration: 45000, rareBonus: 3.0 },
+            { name: 'treasureTime', message: 'Treasure Time! Extra coins from all catches!', duration: 60000, coinBonus: 2.0 }
+        ];
+
+        // Cache DOM elements
+        const elements = {
+            coins: document.getElementById('coins'),
+            rodLevel: document.getElementById('rodLevel'),
+            hookLevel: document.getElementById('hookLevel'),
+            lineLevel: document.getElementById('lineLevel'),
+            totalFish: document.getElementById('totalFish'),
+            streak: document.getElementById('streak'),
+            experience: document.getElementById('experience'),
+            playerLevel: document.getElementById('playerLevel'),
+            experienceBar: document.getElementById('experienceBar'),
+            rodCost: document.getElementById('rodCost'),
+            hookCost: document.getElementById('hookCost'),
+            lineCost: document.getElementById('lineCost'),
+            charmCost: document.getElementById('charmCost'),
+            fishButton: document.getElementById('fishButton'),
+            catchDisplay: document.getElementById('catchDisplay'),
+            fishGrid: document.getElementById('fishGrid'),
+            achievement: document.getElementById('achievement'),
+            weatherDisplay: document.getElementById('weatherDisplay'),
+            specialEvent: document.getElementById('specialEvent'),
+            comboDisplay: document.getElementById('comboDisplay'),
+            miniGame: document.getElementById('miniGame'),
+            timingTarget: document.getElementById('timingTarget')
+        };
+
+        let miniGameActive = false;
+        let miniGameResult = null;
+
+        function updateDisplay() {
+            elements.coins.textContent = gameState.coins;
+            elements.rodLevel.textContent = gameState.rodLevel;
+            elements.hookLevel.textContent = gameState.hookLevel;
+            elements.lineLevel.textContent = gameState.lineLevel;
+            elements.totalFish.textContent = gameState.totalFish;
+            elements.streak.textContent = gameState.streak;
+            elements.experience.textContent = gameState.experience;
+            elements.playerLevel.textContent = gameState.playerLevel;
+            elements.experienceBar.style.width = `${(gameState.experience % 100)}%`;
+            elements.rodCost.textContent = gameState.rodCost;
+            elements.hookCost.textContent = gameState.hookCost;
+            elements.lineCost.textContent = gameState.lineCost;
+            elements.charmCost.textContent = gameState.charmCost;
+            
+            updateInventoryDisplay();
+            updateUpgradeButtons();
+            updateComboDisplay();
+        }
+
+        function updateInventoryDisplay() {
+            const fragment = document.createDocumentFragment();
+            
+            for (const [fishName, count] of Object.entries(gameState.inventory)) {
+                if (count > 0) {
+                    const fish = fishTypes.find(f => f.name === fishName);
+                    if (fish) {
+                        const fishItem = document.createElement('div');
+                        fishItem.className = 'fish-item';
+                        if (fish.special) {
+                            fishItem.style.background = 'linear-gradient(45deg, rgba(255,215,0,0.3), rgba(255,165,0,0.3))';
+                            fishItem.style.border = '2px solid #FFD700';
+                        }
+                        fishItem.innerHTML = `
+                            <div class="fish-emoji">${fish.emoji}</div>
+                            <div class="fish-name">${fish.name}</div>
+                            <div class="fish-count">x${count}</div>
+                            <div class="fish-value">${fish.value} coins</div>
+                        `;
+                        fishItem.onclick = () => sellFish(fishName);
+                        fragment.appendChild(fishItem);
+                    }
+                }
+            }
+            
+            elements.fishGrid.innerHTML = '';
+            if (fragment.children.length === 0) {
+                elements.fishGrid.innerHTML = '<p style="text-align: center; opacity: 0.6; grid-column: 1/-1;">No fish caught yet! Start fishing to build your collection.<br><small>Tip: Click on fish to sell them!</small></p>';
+            } else {
+                elements.fishGrid.appendChild(fragment);
+            }
+        }
+
+        function updateUpgradeButtons() {
+            document.querySelector('[onclick="upgradeRod()"]').disabled = gameState.coins < gameState.rodCost;
+            document.querySelector('[onclick="upgradeHook()"]').disabled = gameState.coins < gameState.hookCost;
+            document.querySelector('[onclick="upgradeLine()"]').disabled = gameState.coins < gameState.lineCost;
+            document.querySelector('[onclick="buyLuckyCharm()"]').disabled = gameState.coins < gameState.charmCost || gameState.luckyCharm;
+            
+            if (gameState.luckyCharm) {
+                document.querySelector('[onclick="buyLuckyCharm()"]').textContent = 'Owned ✓';
+            }
+        }
+
+        function updateComboDisplay() {
+            if (gameState.comboMultiplier > 1) {
+                elements.comboDisplay.textContent = `COMBO x${gameState.comboMultiplier}!`;
+                elements.comboDisplay.classList.add('show');
+            } else {
+                elements.comboDisplay.classList.remove('show');
+            }
+        }
+
+        function showAchievement(text) {
+            elements.achievement.textContent = text;
+            elements.achievement.classList.add('show');
+            setTimeout(() => {
+                elements.achievement.classList.remove('show');
+            }, 4000);
+        }
+
+        function checkAchievements() {
+            const achievements = [
+                { id: 'first10', condition: gameState.totalFish >= 10, text: '🏆 First Catch Streak! (10 fish)' },
+                { id: 'rich', condition: gameState.coins >= 1000, text: '🏆 Getting Rich! (1000 coins)' },
+                { id: 'whale', condition: gameState.inventory['Whale'], text: '🏆 Whale Hunter! Caught a whale!' },
+                { id: 'golden', condition: gameState.inventory['Golden Fish'], text: '🏆 Golden Catch! Found a golden fish!' },
+                { id: 'kraken', condition: gameState.inventory['Kraken'], text: '🏆 Kraken Slayer! Defeated the kraken!' },
+                { id: 'dragon', condition: gameState.inventory['Sea Dragon'], text: '🏆 Dragon Master! Caught a sea dragon!' },
+                { id: 'streak10', condition: gameState.streak >= 10, text: '🏆 Hot Streak! (10 in a row)' },
+                { id: 'level5', condition: gameState.playerLevel >= 5, text: '🏆 Expert Angler! (Level 5)' },
+                { id: 'collector', condition: Object.keys(gameState.inventory).length >= 5, text: '🏆 Fish Collector! (5 different species)' }
+            ];
+
+            achievements.forEach(achievement => {
+                if (achievement.condition && !gameState.achievements.has(achievement.id)) {
+                    gameState.achievements.add(achievement.id);
+                    showAchievement(achievement.text);
+                }
+            });
+        }
+
+        function changeWeather() {
+            const weather = weatherTypes[Math.floor(Math.random() * weatherTypes.length)];
+            gameState.weather = weather.name;
+            elements.weatherDisplay.innerHTML = `${weather.emoji} ${weather.message}`;
+        }
+
+        function triggerSpecialEvent() {
+            if (Math.random() < 0.1 && !gameState.specialEvent) { // 10% chance
+                const event = specialEvents[Math.floor(Math.random() * specialEvents.length)];
+                gameState.specialEvent = event;
+                elements.specialEvent.textContent = event.message;
+                elements.specialEvent.style.display = 'block';
+                
+                setTimeout(() => {
+                    gameState.specialEvent = null;
+                    elements.specialEvent.style.display = 'none';
+                }, event.duration);
+            }
+        }
+
+        function startMiniGame() {
+            miniGameActive = true;
+            miniGameResult = null;
+            elements.miniGame.style.display = 'block';
+            
+            // Randomize target position
+            const targetWidth = 60 + Math.random() * 40; // 60-100px wide
+            const targetPosition = Math.random() * (300 - targetWidth);
+            elements.timingTarget.style.left = targetPosition + 'px';
+            elements.timingTarget.style.width = targetWidth + 'px';
+        }
+
+        function checkTiming() {
+            if (!miniGameActive) return;
+            
+            const indicator = document.getElementById('timingIndicator');
+            const target = elements.timingTarget;
+            const indicatorRect = indicator.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+            
+            const hit = indicatorRect.left >= targetRect.left && indicatorRect.right <= targetRect.right;
+            
+            if (hit) {
+                miniGameResult = 'perfect';
+                elements.miniGame.innerHTML = '<h3 style="color: #4ECDC4;">🎯 PERFECT!</h3><p>Bonus rewards incoming!</p>';
+            } else {
+                miniGameResult = 'miss';
+                elements.miniGame.innerHTML = '<h3 style="color: #FF6B6B;">😅 Missed!</h3><p>Better luck next time!</p>';
+            }
+            
+            setTimeout(closeMiniGame, 1500);
+        }
+
+        function closeMiniGame() {
+            miniGameActive = false;
+            elements.miniGame.style.display = 'none';
+            elements.miniGame.innerHTML = `
+                <h3>🎯 Perfect Timing!</h3>
+                <p>Click when the indicator hits the green zone!</p>
+                <div class="timing-bar">
+                    <div class="timing-indicator" id="timingIndicator"></div>
+                    <div class="timing-target" id="timingTarget"></div>
+                </div>
+                <button onclick="checkTiming()" style="padding: 10px 20px; font-size: 1rem; background: #4ECDC4; border: none; border-radius: 10px; color: white; cursor: pointer; margin-top: 15px;">CLICK NOW!</button>
+                <button onclick="closeMiniGame()" style="padding: 8px 16px; font-size: 0.9rem; background: #666; border: none; border-radius: 8px; color: white; cursor: pointer; margin-left: 10px;">Skip</button>
+            `;
+        }
+
+        function castLine() {
+            elements.fishButton.disabled = true;
+            elements.fishButton.textContent = '🎣 Fishing...';
+            elements.catchDisplay.textContent = 'Your line is in the water...';
+            
+            // Trigger mini-game for rare catches
+            if (Math.random() < 0.3) { // 30% chance
+                setTimeout(() => startMiniGame(), 500);
+            }
+            
+            setTimeout(() => {
+                const result = attemptCatch();
+                elements.catchDisplay.innerHTML = result.message;
+                
+                if (result.fish) {
+                    let coinReward = result.fish.value * gameState.comboMultiplier;
+                    let expReward = result.fish.exp;
+                    
+                    // Apply mini-game bonus
+                    if (miniGameResult === 'perfect') {
+                        coinReward *= 2;
+                        expReward *= 1.5;
+                        elements.catchDisplay.innerHTML += '<br>🎯 <span style="color: #4ECDC4;">Perfect timing bonus!</span>';
+                    }
+                    
+                    // Apply weather bonus
+                    const currentWeather = weatherTypes.find(w => w.name === gameState.weather);
+                    if (currentWeather) {
+                        coinReward = Math.floor(coinReward * (currentWeather.bonus || 1));
+                    }
+                    
+                    // Apply special event bonus
+                    if (gameState.specialEvent && gameState.specialEvent.coinBonus) {
+                        coinReward = Math.floor(coinReward * gameState.specialEvent.coinBonus);
+                    }
+                    
+                    gameState.coins += coinReward;
+                    gameState.experience += Math.floor(expReward);
+                    gameState.totalFish++;
+                    gameState.streak++;
+                    
+                    // Update combo multiplier
+                    if (gameState.streak >= 5) {
+                        gameState.comboMultiplier = Math.min(5, Math.floor(gameState.streak / 5) + 1);
+                    }
+                    
+                    if (!gameState.inventory[result.fish.name]) {
+                        gameState.inventory[result.fish.name] = 0;
+                    }
+                    gameState.inventory[result.fish.name]++;
+                    
+                    // Level up check
+                    while (gameState.experience >= 100) {
+                        gameState.experience -= 100;
+                        gameState.playerLevel++;
+                        showAchievement(`⭐ Level Up! Now level ${gameState.playerLevel}!`);
+                    }
+                    
+                    checkAchievements();
+                } else {
+                    gameState.streak = 0;
+                    gameState.comboMultiplier = 1;
+                }
+                
+                updateDisplay();
+                triggerSpecialEvent();
+                
+                // Random weather changes
+                if (Math.random() < 0.1) {
+                    changeWeather();
+                }
+                
+                elements.fishButton.disabled = false;
+                elements.fishButton.textContent = '🎣 Cast Again!';
+            }, 1800);
+        }
+
+        function attemptCatch() {
+            const totalLevel = gameState.rodLevel + gameState.hookLevel + gameState.lineLevel;
+            const expBonus = Math.floor(gameState.playerLevel / 2) * 0.1;
+            let catchChance = Math.min(0.9, 0.6 + (totalLevel * 0.05) + expBonus);
+            
+            // Apply weather effects
+            const currentWeather = weatherTypes.find(w => w.name === gameState.weather);
+            if (currentWeather) {
+                catchChance *= (currentWeather.bonus || 1);
+            }
+            
+            // Apply special event effects
+            if (gameState.specialEvent && gameState.specialEvent.bonus) {
+                catchChance *= gameState.specialEvent.bonus;
+            }
+            
+            if (Math.random() > catchChance) {
+                return { message: "🌊 Nothing bit this time... Try again!" };
+            }
+            
+            const maxLevel = Math.floor(totalLevel / 2) + gameState.playerLevel;
+            let availableFish = fishTypes.filter(fish => fish.minLevel <= maxLevel);
+            
+            // Apply rarity bonuses
+            const weights = availableFish.map(fish => {
+                let weight = fish.rarity;
+                
+                if (fish.special) {
+                    if (gameState.luckyCharm) weight *= 2;
+                    if (currentWeather && currentWeather.rareBonus) weight *= currentWeather.rareBonus;
+                    if (gameState.specialEvent && gameState.specialEvent.rareBonus) weight *= gameState.specialEvent.rareBonus;
+                }
+                
+                return weight * (1 + totalLevel * 0.1);
+            });
+            
+            const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+            let random = Math.random() * totalWeight;
+            
+            for (let i = 0; i < availableFish.length; i++) {
+                random -= weights[i];
+                if (random <= 0) {
+                    const fish = availableFish[i];
+                    let message = `🎉 You caught a ${fish.name} ${fish.emoji}!<br>+${fish.value} coins | +${fish.exp} exp`;
+                    
+                    if (fish.special) {
+                        message = `✨ <span style="color: #FFD700;">LEGENDARY CATCH!</span> ✨<br>${fish.emoji} ${fish.name} ${fish.emoji}<br>+${fish.value} coins | +${fish.exp} exp`;
+                    }
+                    
+                    return { fish: fish, message: message };
+                }
+            }
+            
+            const fish = availableFish[0];
+            return {
+                fish: fish,
+                message: `🎉 You caught a ${fish.name} ${fish.emoji}!<br>+${fish.value} coins | +${fish.exp} exp`
+            };
+        }
+
+        function sellFish(fishName) {
+            if (gameState.inventory[fishName] > 0) {
+                const fish = fishTypes.find(f => f.name === fishName);
+                const sellPrice = Math.floor(fish.value * 0.8); // 80% of original value
+                gameState.coins += sellPrice;
+                gameState.inventory[fishName]--;
+                
+                elements.catchDisplay.innerHTML = `💰 Sold ${fish.name} for ${sellPrice} coins!`;
+                updateDisplay();
+            }
+        }
+
+        function upgradeRod() {
+            if (gameState.coins >= gameState.rodCost) {
+                gameState.coins -= gameState.rodCost;
+                gameState.rodLevel++;
+                gameState.rodCost = Math.floor(gameState.rodCost * 1.4);
+                updateDisplay();
+                elements.catchDisplay.innerHTML = `🎣 Rod upgraded to level ${gameState.rodLevel}!<br>Better catches await!`;
+            }
+        }
+
+        function upgradeHook() {
+            if (gameState.coins >= gameState.hookCost) {
+                gameState.coins -= gameState.hookCost;
+                gameState.hookLevel++;
+                gameState.hookCost = Math.floor(gameState.hookCost * 1.4);
+                updateDisplay();
+                elements.catchDisplay.innerHTML = `🪝 Hook upgraded to level ${gameState.hookLevel}!<br>Rarer fish are now possible!`;
+            }
+        }
+
+        function upgradeLine() {
+            if (gameState.coins >= gameState.lineCost) {
+                gameState.coins -= gameState.lineCost;
+                gameState.lineLevel++;
+                gameState.lineCost = Math.floor(gameState.lineCost * 1.4);
+                updateDisplay();
+                elements.catchDisplay.innerHTML = `🧵 Line upgraded to level ${gameState.lineLevel}!<br>Big fish can't escape now!`;
+            }
+        }
+
+        function buyLuckyCharm() {
+            if (gameState.coins >= gameState.charmCost && !gameState.luckyCharm) {
+                gameState.coins -= gameState.charmCost;
+                gameState.luckyCharm = true;
+                updateDisplay();
+                elements.catchDisplay.innerHTML = `🎯 Lucky Charm purchased!<br>Rare fish chances doubled!`;
+            }
+        }
+
+        // Initialize the game
+        updateDisplay();
+        changeWeather();
+        
+        // Periodic events
+        setInterval(() => {
+            if (Math.random() < 0.05) changeWeather(); // 5% chance every 10 seconds
+        }, 10000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96b25fead2a4d727',t:'MTc1NDUyMzU3OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
